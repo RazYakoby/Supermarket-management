@@ -1,0 +1,30 @@
+# Compiled object files and binaries
+*.o
+*.obj
+*.exe
+*.out
+*.app
+*.dSYM/
+
+# Debug & build directories
+build/
+out/
+debug/
+release/
+cmake-build-*/
+
+# VS Code & IDE files
+.vs/
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.vcxproj*
+*.sln
+*.user
+
+# OS generated files
+.DS_Store
+Thumbs.db
