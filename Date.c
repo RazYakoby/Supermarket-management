@@ -29,7 +29,7 @@ int initDate(Date* pDate)
                 allDigits = 0;
             }
         }
-
+        
         ok = (allDigits && sscanf(date, "%2d%2d%4d", &day, &month, &year) == 3 && isValidDate(day, month, year));
 
     }while(!ok);

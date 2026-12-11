@@ -45,7 +45,10 @@ void	printAllProducts(const SuperMarket* pMarket)
 
 void	printAllCustomers(const SuperMarket* pMarket)
 {
-	
+    for (int i = 0; i < pMarket->numOfCustomer; i++){
+        printCustomer(&pMarket->customer[i]);
+    }
+
 }
 
 Product* getProductFromUser(SuperMarket* pMarket, char* barcode)
