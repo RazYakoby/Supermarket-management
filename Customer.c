@@ -67,3 +67,7 @@ void freeCustomer(Customer* pCust)
         free(pCust->shoppingCart);
     }
 }
+
+int checkID(char* id){
+    return 0;
+}

@@ -13,6 +13,7 @@ typedef struct
 int		initCustomer(Customer* pCustomer);
 void	printCustomer(const Customer* pCustomer);
 void	freeCustomer(Customer* pCust);
+int checkID(char* id);
 
 
 

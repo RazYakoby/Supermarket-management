@@ -13,10 +13,14 @@ typedef struct
 }SuperMarket;
 
 
+void        doShopping(SuperMarket* pMarket);
+void        handleShoppingStep(SuperMarket* pMarket, Customer* customer, char* barcode, int* keepShopping);
 int			initSuperMarket(SuperMarket* pMarket);
 void		printSuperMarket(const SuperMarket* pMarket);
 int			addProduct(SuperMarket* pMarket);
 int			addCustomer(SuperMarket* pMarket);
+Customer*   getCustomerByID(SuperMarket* pMarket, const char* id);
+int         isregisterCustomer(SuperMarket* pMarket, char* id);
 
 void		printProductByType(SuperMarket* pMarket);
 void		printAllProducts(const SuperMarket* pMarket);
