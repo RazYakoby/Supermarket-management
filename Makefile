@@ -1,28 +1,12 @@
-CC := gcc
-CFLAGS := -std=c11 -Wall -Wextra -pedantic
-RM := rm -f
+TARGET = prog.exe
+CC = gcc
+CFLAGS ?= -Wall -Wextra -std=c11
+OBJ = Customer.o Date.o General.o Product.o ShoppingCart.o ShoppingItem.o Supermarket.o main.o
 
-ifeq ($(OS),Windows_NT)
-TARGET := prog.exe
-else
-TARGET := prog
-endif
-
-SOURCES := $(wildcard *.c)
-OBJECTS := $(SOURCES:.c=.o)
-DEPENDENCIES := $(SOURCES:.c=.d)
-
-.PHONY: all clean
-
-all: $(TARGET)
-
-$(TARGET): $(OBJECTS)
-	$(CC) $(CFLAGS) $^ -o $@
-
-%.o: %.c
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
-
--include $(DEPENDENCIES)
+$(TARGET): $(OBJ)
+	$(CC) $(CFLAGS) $(OBJ) -o $(TARGET)
 
 clean:
-	$(RM) $(TARGET) $(OBJECTS) $(DEPENDENCIES)
+	rm -f $(TARGET) $(OBJ)
+
+.PHONY: clean

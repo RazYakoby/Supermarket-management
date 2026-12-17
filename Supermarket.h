@@ -21,10 +21,13 @@ int			addProduct(SuperMarket* pMarket);
 int			addCustomer(SuperMarket* pMarket);
 Customer*   getCustomerByID(SuperMarket* pMarket, const char* id);
 int         isregisterCustomer(SuperMarket* pMarket, char* id);
+void        manageCart(SuperMarket* pMarket);
 
 void		printProductByType(SuperMarket* pMarket);
 void		printAllProducts(const SuperMarket* pMarket);
 void		printAllCustomers(const SuperMarket* pMarket);
+void        printCustumerCart(const SuperMarket* pMarket, float* total, Customer* customer);
+
 
 Product*	getProductFromUser(SuperMarket* pMarket, char* barcode);
 int         IssameBarcodes(const char* barcode1, const char* barcode2);

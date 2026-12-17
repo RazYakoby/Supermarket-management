@@ -15,11 +15,13 @@ void	initCart(ShoppingCart* pCart)
 
 float	printShoppingCart(const ShoppingCart* pCart)
 {
+    int totalPrice = 0;
+    for (int i = 0; i < pCart->numOfItems; i++){
+        printf("%s: %d", pCart->shoppingItem[i]->product.name, pCart->shoppingItem[i]->product.count);
+        totalPrice += (pCart->shoppingItem[i]->product.count * pCart->shoppingItem[i]->product.price); 
+    }
 
-
-
-
-
+    return totalPrice;
 }
 
 void            addItemToShoppingCart(ShoppingCart* pCart, Product* product, const char* barcode, int n){
@@ -60,5 +62,12 @@ void            addItemToShoppingCart(ShoppingCart* pCart, Product* product, con
 
 void	freeShoppingCart(ShoppingCart* pCart)
 {
-	
+	if (pCart == NULL){
+        return;
+    }
+    for (int i = 0; i < pCart->numOfItems; i++){
+        free(pCart->shoppingItem[i]);
+    }
+    free(pCart->shoppingItem);
+    free(pCart);
 }

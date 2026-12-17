@@ -66,6 +66,40 @@ void handleShoppingStep(SuperMarket* pMarket, Customer* customer, char* barcode,
     }
 }
 
+void manageCart(SuperMarket* pMarket){
+    char id[ID_MAX_LEN + 1];
+    printf("Enter you ID\n");
+    scanf("%s", id);
+    Customer* customer = getCustomerByID(pMarket, id);
+    if (customer == NULL){
+        printf("not register customer\n");
+        return;
+    }
+    if (customer->shoppingCart == NULL || customer->shoppingCart->numOfItems == 0){
+        printf("Shopping cart is empty\n");
+        return;
+    }
+    float totalPrice = 0.0f;
+    printCustumerCart(pMarket, &totalPrice, customer);
+    printf("your total price is: %.2f", totalPrice);
+    int choice;
+    printf("enter 0 for payment, enter 1 for cancel\n");
+    scanf("%d", &choice);
+    if (choice == 1){
+        for (int i = 0; i < customer->shoppingCart->numOfItems; i++){
+            ShoppingItem* item = customer->shoppingCart->shoppingItem[i];
+            if (item != NULL){
+                Product* pProduct = getProductFromUser(pMarket, item->product.barcode);
+                if (pProduct != NULL){
+                    pProduct->count += item->numOfProduct;
+                }
+            }
+        }
+    }
+    freeShoppingCart(customer->shoppingCart);
+    customer->shoppingCart = NULL;
+}
+
 int		initSuperMarket(SuperMarket* pMarket)
 {
 	
@@ -128,6 +162,25 @@ void	printAllCustomers(const SuperMarket* pMarket)
         printCustomer(&pMarket->customer[i]);
     }
 
+}
+
+void    printCustumerCart(const SuperMarket* pMarket, float* total, Customer* customer)
+{
+    char id[ID_MAX_LEN + 1]; 
+
+    if (customer == NULL || pMarket == NULL){
+        printf("not register customer");
+        return;
+    }
+    if (customer->shoppingCart == NULL || customer->shoppingCart->numOfItems == 0){
+        printf("Shopping cart is empty\n");
+        return;
+    }
+
+    float cartTotal = printShoppingCart(customer->shoppingCart);
+    if (total != NULL) {
+        *total = cartTotal;
+    }
 }
 
 Product* getProductFromUser(SuperMarket* pMarket, char* barcode)
