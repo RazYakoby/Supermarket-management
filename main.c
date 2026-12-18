@@ -27,14 +27,14 @@ int main()
 		switch (option)
 		{
 		case eShowSuperMarket:
-			
-
+			printSuperMarket(&market);
 
 			break;
 
 		case eAddProduct:
-			
-
+			if (!addProduct(&market)) {
+        		printf("Error adding product\n");
+			}
 
 			break;
 

@@ -102,17 +102,71 @@ void manageCart(SuperMarket* pMarket){
 
 int		initSuperMarket(SuperMarket* pMarket)
 {
-	
+	    if (pMarket == NULL) {
+        return 0;
+    }
+
+    pMarket->marketName = NULL;
+    pMarket->product = NULL;
+    pMarket->numOfProduct = 0;
+    pMarket->customer = NULL;
+    pMarket->numOfCustomer = 0;
+
+    char name[MAX_CHAR_LET];
+    printf("Enter supermarket name: ");
+    myGets(name, sizeof(name));
+
+    pMarket->marketName = (char*)malloc(strlen(name) + 1);
+    if (pMarket->marketName == NULL) {
+        return 0;
+    }
+    strcpy(pMarket->marketName, name);
+
+    return 1;
 }
 
 void	printSuperMarket(const SuperMarket* pMarket)
 {
-	
+    if (pMarket == NULL) {
+        return;
+    }
+
+    if (pMarket->marketName != NULL) {
+        printf("SuperMarket: %s\n", pMarket->marketName);
+    }
+
+    printf("Customers (%d):\n", pMarket->numOfCustomer);
+    printAllCustomers(pMarket);
+
+    printf("Products (%d):\n", pMarket->numOfProduct);
+    printAllProducts(pMarket);
 }
 
 int		addProduct(SuperMarket* pMarket)
 {
-	
+    Product* newProduct = (Product*)malloc(sizeof(Product));
+    if(newProduct == NULL){
+        return 0;
+    }
+    initProduct(newProduct);
+    while (isBarcodeExists(pMarket, newProduct->barcode)) {
+        printf("Barcode already exists, generating a new one...\n");
+        if (!generateBarcode(newProduct->barcode)) {
+            freeProduct(newProduct);
+            free(newProduct);
+            return 0;
+        }
+    }
+	Product** temp = (Product**)realloc(pMarket->product, (pMarket->numOfProduct + 1) * sizeof(Product*));
+    if (!temp){
+        freeProduct(newProduct);
+        free(newProduct);
+        return 0;
+    }
+    pMarket->product = temp;
+    pMarket->product[pMarket->numOfProduct] = newProduct;
+    pMarket->numOfProduct++;
+    return 1;
 }
 
 int		addCustomer(SuperMarket* pMarket)
@@ -136,6 +190,21 @@ int    isregisterCustomer(SuperMarket* pMarket, char* id) {
     }
     for (int i = 0; i < pMarket->numOfCustomer; i++){
         if (strcmp(pMarket->customer[i].id, id) == 0){
+            return 1;
+        }
+    }
+    return 0;
+}
+
+
+int isBarcodeExists(SuperMarket* pMarket, char* barcode)
+{
+    if (pMarket == NULL || barcode == NULL || pMarket->numOfProduct == 0) {
+        return 0;
+    }
+    for (int i = 0; i < pMarket->numOfProduct; i++) {
+        if (pMarket->product[i] != NULL &&
+            strcmp(pMarket->product[i]->barcode, barcode) == 0) {
             return 1;
         }
     }

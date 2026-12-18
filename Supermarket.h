@@ -21,6 +21,7 @@ int			addProduct(SuperMarket* pMarket);
 int			addCustomer(SuperMarket* pMarket);
 Customer*   getCustomerByID(SuperMarket* pMarket, const char* id);
 int         isregisterCustomer(SuperMarket* pMarket, char* id);
+int         isBarcodeExists(SuperMarket* pMarket, char* barcode);
 void        manageCart(SuperMarket* pMarket);
 
 void		printProductByType(SuperMarket* pMarket);
