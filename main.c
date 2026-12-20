@@ -39,13 +39,15 @@ int main()
 			break;
 
 		case eAddCustomer:
-			
+			if (!addCustomer(&market)){
+				printf("Error adding customer\n");
+			}
 
 
 			break;
 
 		case eCustomerDoShopping:
-			
+			doShopping(&market);
 
 
 

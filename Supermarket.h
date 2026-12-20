@@ -28,6 +28,7 @@ void		printProductByType(SuperMarket* pMarket);
 void		printAllProducts(const SuperMarket* pMarket);
 void		printAllCustomers(const SuperMarket* pMarket);
 void        printCustumerCart(const SuperMarket* pMarket, float* total, Customer* customer);
+void        removeTheAmountOfTheProduct(SuperMarket* pMarket, Product* pProduct, int amount);
 
 
 Product*	getProductFromUser(SuperMarket* pMarket, char* barcode);

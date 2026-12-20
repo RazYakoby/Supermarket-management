@@ -3,8 +3,9 @@
 
 typedef struct
 {
-	Product product;
-    int numOfProduct;
+    char* barcode;
+    float price;
+    int count;
 }ShoppingItem;
 
 void			printItem(const ShoppingItem* pItem);

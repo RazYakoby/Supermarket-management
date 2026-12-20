@@ -7,9 +7,12 @@
 
 void	initCart(ShoppingCart* pCart)
 {
-	
+    if (pCart == NULL){
+        return;
+    }
 
-
+    pCart->numOfItems = 0;
+    pCart->shoppingItem = NULL;
 }
 
 
@@ -17,46 +20,57 @@ float	printShoppingCart(const ShoppingCart* pCart)
 {
     int totalPrice = 0;
     for (int i = 0; i < pCart->numOfItems; i++){
-        printf("%s: %d", pCart->shoppingItem[i]->product.name, pCart->shoppingItem[i]->product.count);
-        totalPrice += (pCart->shoppingItem[i]->product.count * pCart->shoppingItem[i]->product.price); 
+        printf("barcode: %s\t price: %f\t amount: %d\t", pCart->shoppingItem[i]->barcode, pCart->shoppingItem[i]->price, pCart->shoppingItem[i]->count);
+        totalPrice += (pCart->shoppingItem[i]->count * pCart->shoppingItem[i]->price); 
     }
 
     return totalPrice;
 }
 
-void            addItemToShoppingCart(ShoppingCart* pCart, Product* product, const char* barcode, int n){
+void addItemToShoppingCart(ShoppingCart* pCart, Product* product, const char* barcode, int n)
+{
+    if (pCart == NULL || barcode == NULL || n <= 0) {
+        return;
+    }
+
     int foundProduct = -1;
-    for (int i = 0; i < pCart->numOfItems; i++){
-        if (IssameBarcodes(pCart->shoppingItem[i]->product.barcode, barcode)){
-            foundProduct = i;
-            break;
+    if (pCart->shoppingItem != NULL) {
+        for (int i = 0; i < pCart->numOfItems; i++) {
+            if (pCart->shoppingItem[i] != NULL &&
+                IssameBarcodes(pCart->shoppingItem[i]->barcode, barcode)) {
+                foundProduct = i;
+                break;
+            }
         }
     }
 
-    if (foundProduct != -1){
-        pCart->shoppingItem[foundProduct]->numOfProduct += n;
-        product->count -= n;
+    if (foundProduct != -1) {
+        pCart->shoppingItem[foundProduct]->count += n;
+        return;
     }
-    else {
-        ShoppingItem** tempArr = (ShoppingItem**)realloc(pCart->shoppingItem, (pCart->numOfItems+1) * sizeof(ShoppingItem*));
-        if (tempArr == NULL){
-            printf("Memory allocation error while adding to cart\n");
-        }
-        else {
-            pCart->shoppingItem = tempArr;
-            ShoppingItem* newItem = (ShoppingItem*)malloc(sizeof(ShoppingItem));
-            if (newItem == NULL){
-                printf("Memory allocation error while adding to cart\n");
-            }
-            else {
-                newItem->numOfProduct = n;
-                newItem->product = *product;
-                pCart->shoppingItem[pCart->numOfItems] = newItem;
-                pCart->numOfItems++;
-                product->count -= n;
-            }
-        }
+
+    if (product == NULL) {
+        return;
     }
+
+    ShoppingItem** tempArr = (ShoppingItem**)realloc(
+        pCart->shoppingItem,
+        (size_t)(pCart->numOfItems + 1) * sizeof(ShoppingItem*)
+    );
+    if (tempArr == NULL) {
+        printf("Memory allocation error while adding to cart\n");
+        return;
+    }
+    pCart->shoppingItem = tempArr;
+
+    ShoppingItem* newItem = createItem(product->barcode, product->price, n);
+    if (newItem == NULL) {
+        printf("Memory allocation error while adding to cart\n");
+        return;
+    }
+
+    pCart->shoppingItem[pCart->numOfItems] = newItem;
+    pCart->numOfItems++;
 }
 
 

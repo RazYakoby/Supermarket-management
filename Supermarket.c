@@ -61,7 +61,18 @@ void handleShoppingStep(SuperMarket* pMarket, Customer* customer, char* barcode,
         }
         else {
             ShoppingCart* shoppingCart = customer->shoppingCart;
+            if (shoppingCart == NULL) {
+                shoppingCart = (ShoppingCart*)malloc(sizeof(ShoppingCart));
+                if (shoppingCart == NULL) {
+                    printf("Memory allocation error creating shopping cart\n");
+                    return;
+                }
+                initCart(shoppingCart);
+                customer->shoppingCart = shoppingCart;
+            }
+
             addItemToShoppingCart(shoppingCart, product, barcode, n);
+            removeTheAmountOfTheProduct(pMarket, product, n);
         }
     }
 }
@@ -89,9 +100,9 @@ void manageCart(SuperMarket* pMarket){
         for (int i = 0; i < customer->shoppingCart->numOfItems; i++){
             ShoppingItem* item = customer->shoppingCart->shoppingItem[i];
             if (item != NULL){
-                Product* pProduct = getProductFromUser(pMarket, item->product.barcode);
+                Product* pProduct = getProductFromUser(pMarket, item->barcode);
                 if (pProduct != NULL){
-                    pProduct->count += item->numOfProduct;
+                    pProduct->count += item->count;
                 }
             }
         }
@@ -102,7 +113,7 @@ void manageCart(SuperMarket* pMarket){
 
 int		initSuperMarket(SuperMarket* pMarket)
 {
-	    if (pMarket == NULL) {
+	if (pMarket == NULL) {
         return 0;
     }
 
@@ -171,7 +182,21 @@ int		addProduct(SuperMarket* pMarket)
 
 int		addCustomer(SuperMarket* pMarket)
 {
-	
+    if (pMarket == NULL){
+        return 0;
+    }
+    Customer* temp = (Customer*)realloc(pMarket->customer, (pMarket->numOfCustomer + 1) * sizeof(Customer));
+    if (!temp){
+        freeCustomers(pMarket);
+        freeCustomer(temp);
+        return 0;
+    }
+    pMarket->customer = temp;
+    if (!initCustomer(&pMarket->customer[pMarket->numOfCustomer])){
+        return 0;
+    }
+    pMarket->numOfCustomer++;
+    return 1;
 }
 
 Customer*   getCustomerByID(SuperMarket* pMarket, const char* id){
@@ -185,7 +210,7 @@ Customer*   getCustomerByID(SuperMarket* pMarket, const char* id){
 
 
 int    isregisterCustomer(SuperMarket* pMarket, char* id) {
-    if (!checkID(id)){
+    if (!isValidID(id)){
         return 0;
     }
     for (int i = 0; i < pMarket->numOfCustomer; i++){
@@ -210,6 +235,24 @@ int isBarcodeExists(SuperMarket* pMarket, char* barcode)
     }
     return 0;
 }
+
+void removeTheAmountOfTheProduct(SuperMarket* pMarket, Product* pProduct, int amount)
+{
+    if (pMarket == NULL || pProduct == NULL || pMarket->product == NULL || amount <= 0) {
+        return;
+    }
+
+    for (int i = 0; i < pMarket->numOfProduct; i++) {
+        if (pMarket->product[i] != NULL &&
+            IssameBarcodes(pMarket->product[i]->barcode, pProduct->barcode)) {
+            if (pMarket->product[i]->count >= amount) {
+                pMarket->product[i]->count -= amount;
+            }
+            return;
+        }
+    }
+}
+
 
 
 void	printProductByType(SuperMarket* pMarket)

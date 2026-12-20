@@ -11,9 +11,9 @@ typedef struct
 }Customer;
 
 int		initCustomer(Customer* pCustomer);
+int     isValidID(const char* id);
 void	printCustomer(const Customer* pCustomer);
 void	freeCustomer(Customer* pCust);
-int checkID(char* id);
 
 
 
