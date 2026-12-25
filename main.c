@@ -54,19 +54,33 @@ int main()
 			break;
 
 		case ePrintCart:
-			
+			char id[ID_MAX_LEN];
+			printf("Enter customer's id: \n");
+			scanf("%s", id);
+			Customer* customer = getCustomerByID(&market, id);
+			if (customer == NULL){
+				printf("Customer not found.\n");
+				break;
+			}
+			if (customer->shoppingCart->shoppingItem == NULL || customer->shoppingCart->numOfItems == 0){
+				printf("Shopping cart is empty.\n");
+				break;
+			}
+			ShoppingCart* shoppingCart = customer->shoppingCart;
 
+			float totalPrice = printShoppingCart(shoppingCart);
+			printf("Your total price is: %.2f\n", totalPrice);
 
 			break;
 
 		case eCustomerManageShoppingCart:
-			
+			manageCart(&market);
 
 
 			break;
 
 		case ePrintProductByType:
-			
+			printProductByType(&market);
 
 
 			break;

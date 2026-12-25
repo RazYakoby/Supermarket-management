@@ -8,8 +8,11 @@
 #include "General.h"
 #include "ShoppingCart.h"
 
+static const char* productType[eNum] = { "SH", "FZ", "FR", "FV" };
+
+
 void doShopping(SuperMarket* pMarket){
-    char id[ID_MAX_LEN+1];
+    char id[ID_MAX_LEN];
     int ok;
     Customer* customer;
 
@@ -78,8 +81,8 @@ void handleShoppingStep(SuperMarket* pMarket, Customer* customer, char* barcode,
 }
 
 void manageCart(SuperMarket* pMarket){
-    char id[ID_MAX_LEN + 1];
-    printf("Enter you ID\n");
+    char id[ID_MAX_LEN];
+    printf("Enter you ID: \n");
     scanf("%s", id);
     Customer* customer = getCustomerByID(pMarket, id);
     if (customer == NULL){
@@ -94,7 +97,7 @@ void manageCart(SuperMarket* pMarket){
     printCustumerCart(pMarket, &totalPrice, customer);
     printf("your total price is: %.2f", totalPrice);
     int choice;
-    printf("enter 0 for payment, enter 1 for cancel\n");
+    printf("enter 0 for payment, enter 1 for cancel: \n");
     scanf("%d", &choice);
     if (choice == 1){
         for (int i = 0; i < customer->shoppingCart->numOfItems; i++){
@@ -108,6 +111,7 @@ void manageCart(SuperMarket* pMarket){
         }
     }
     freeShoppingCart(customer->shoppingCart);
+    free(customer->shoppingCart);
     customer->shoppingCart = NULL;
 }
 
@@ -200,6 +204,9 @@ int		addCustomer(SuperMarket* pMarket)
 }
 
 Customer*   getCustomerByID(SuperMarket* pMarket, const char* id){
+    if (pMarket == NULL || pMarket->customer == NULL || id == NULL) {
+        return NULL;
+    }
     for (int i = 0; i < pMarket->numOfCustomer; i++){
         if (strcmp(pMarket->customer[i].id, id) == 0){
             return &pMarket->customer[i];
@@ -210,6 +217,9 @@ Customer*   getCustomerByID(SuperMarket* pMarket, const char* id){
 
 
 int    isregisterCustomer(SuperMarket* pMarket, char* id) {
+    if (pMarket == NULL || id == NULL || !isValidID(id)) {
+        return 0;
+    }
     if (!isValidID(id)){
         return 0;
     }
@@ -257,14 +267,39 @@ void removeTheAmountOfTheProduct(SuperMarket* pMarket, Product* pProduct, int am
 
 void	printProductByType(SuperMarket* pMarket)
 {
-    
+    if (pMarket == NULL || pMarket->product == NULL || pMarket->numOfProduct == 0) {
+        printf("No products in market.\n");
+        return;
+    }
+    char t[3];
+    printf("Enter the type of the product (two letters) - SH - Shelf, FZ - Frozen, FR - Fridge, FV - FruitVegetable\n");
+    if(scanf("%2s", t) != 1) {
+        return;
+    }
+    if (strlen(t) != 2){
+        printf("the product type must contain two letters\n");
+    }
+    char temp[3];
+    temp[2] = '\0';
+
+    for (int i = 0; i < pMarket->numOfProduct; i++){
+        strncpy(temp, pMarket->product[i]->barcode, (sizeof t) - 1);
+        if (pMarket->product[i]->count != 0 && strcmp(t, temp) == 0){
+            printProduct(pMarket->product[i]);
+        }
+    }
 }
 
 
 void	printAllProducts(const SuperMarket* pMarket)
 {
+    if (pMarket == NULL || pMarket->product == NULL) {
+        return;
+    }
 	for (int i = 0; i < pMarket->numOfProduct; i++){
-        printProduct(pMarket->product[i]);
+        if (pMarket->product[i] != NULL && pMarket->product[i]->count != 0){
+            printProduct(pMarket->product[i]);
+        }
     }
 }
 
@@ -278,8 +313,6 @@ void	printAllCustomers(const SuperMarket* pMarket)
 
 void    printCustumerCart(const SuperMarket* pMarket, float* total, Customer* customer)
 {
-    char id[ID_MAX_LEN + 1]; 
-
     if (customer == NULL || pMarket == NULL){
         printf("not register customer");
         return;
@@ -297,6 +330,9 @@ void    printCustumerCart(const SuperMarket* pMarket, float* total, Customer* cu
 
 Product* getProductFromUser(SuperMarket* pMarket, char* barcode)
 {
+    if (pMarket == NULL || pMarket->product == NULL || barcode == NULL) {
+        return NULL;
+    }
     for (int i = 0; i < pMarket->numOfProduct; i++){
         if (IssameBarcodes(pMarket->product[i]->barcode, barcode) == 1){
             return pMarket->product[i];
@@ -311,16 +347,46 @@ int IssameBarcodes(const char* barcode1, const char* barcode2){
 
 void	freeMarket(SuperMarket* pMarket)
 {
-	
+    if (pMarket == NULL){
+        return;
+    }
+    freeCustomers(pMarket);
+    freeProducts(pMarket);
+
+    free(pMarket->marketName);
+    pMarket->marketName = NULL;
 }
 
 void freeProducts(SuperMarket* pMarket)
 {
-
+    if (pMarket == NULL){
+        return;
+    }
+    if (pMarket->product != NULL){
+        for (int i = 0; i < pMarket->numOfProduct; i++){
+            if (pMarket->product[i] != NULL){
+                freeProduct(pMarket->product[i]);
+                pMarket->product[i] = NULL;
+            }
+        }
+        free(pMarket->product);
+        pMarket->product = NULL;
+    }
+    pMarket->numOfProduct = 0;
 }
 
 void freeCustomers(SuperMarket* pMarket)
 {
+    if (pMarket == NULL){
+        return;
+    }
 
-
+    if (pMarket->customer != NULL){
+        for (int i = 0; i < pMarket->numOfCustomer; i++){
+            freeCustomer(&pMarket->customer[i]);
+        }
+        free(pMarket->customer);
+        pMarket->customer = NULL;
+    }
+    pMarket->numOfCustomer = 0;
 }

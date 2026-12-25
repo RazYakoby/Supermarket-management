@@ -11,6 +11,9 @@ static const char* productType[eNum] = { "SH", "FZ", "FR", "FV" };
 
 void	initProduct(Product* pProduct)
 {
+    if (pProduct == NULL){
+        return;
+    }
     char name[MAX_CHAR_LET];
     createName(name, sizeof(name));
     strcpy(pProduct->name, name);
@@ -29,6 +32,9 @@ void	initProduct(Product* pProduct)
 }
 
 void createName(char* name, int size){
+    if (name == NULL || size <= 0){
+        return;
+    }
     do {
         printf("Enter a product name: ");
         myGets(name, size);
@@ -113,5 +119,8 @@ void	printProduct(const Product* pProduct)
 
 void	freeProduct(Product* pProduct)
 {
-	
+    if (pProduct == NULL) {
+        return;
+    }
+	free(pProduct);
 }

@@ -7,18 +7,26 @@
 
 int	initCustomer(Customer* pCustomer)
 {
-    char* firstName;
-    char* lastName;
+    if (pCustomer == NULL){
+        return 0;
+    }
+
+    pCustomer->shoppingCart = NULL;
+    pCustomer->name = NULL;
+    pCustomer->id[0] = '\0';
+
+    char* firstName = NULL;
+    char* lastName = NULL;
     char temp[MAX_STR_LEN];
     char idTemp[ID_MAX_LEN];
-    initCart(pCustomer->shoppingCart);
+    //initCart(pCustomer->shoppingCart);
 
     do {
         printf("Enter your ID: ");
         myGets(idTemp, sizeof(idTemp));
     }while (!isValidID(idTemp));
     
-    sprintf(pCustomer->id, "%s", idTemp);
+    sprintf(pCustomer->id, idTemp);
 
     printf("Enter first name: ");
     myGets(temp, sizeof(temp));
@@ -53,6 +61,9 @@ int	initCustomer(Customer* pCustomer)
 }
 
 int isValidID(const char* id){
+    if (id == NULL){
+        return 0;
+    }
     if (strlen(id) != ID_MAX_LEN-1){
         return 0;
     }
@@ -78,9 +89,14 @@ void printCustomer(const Customer* pCustomer)
 
 void freeCustomer(Customer* pCust)
 {
+    if (pCust == NULL){
+        return;
+    }
 	free(pCust->name);
+    pCust->name = NULL;
     if (pCust->shoppingCart != NULL){
         freeShoppingCart(pCust->shoppingCart);
         free(pCust->shoppingCart);
+        pCust->shoppingCart = NULL;
     }
 }

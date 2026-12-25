@@ -18,7 +18,10 @@ void	initCart(ShoppingCart* pCart)
 
 float	printShoppingCart(const ShoppingCart* pCart)
 {
-    int totalPrice = 0;
+    if (pCart == NULL || pCart->shoppingItem == NULL){
+        return 0.0f;
+    }
+    float totalPrice = 0.0f;
     for (int i = 0; i < pCart->numOfItems; i++){
         printf("barcode: %s\t price: %f\t amount: %d\t", pCart->shoppingItem[i]->barcode, pCart->shoppingItem[i]->price, pCart->shoppingItem[i]->count);
         totalPrice += (pCart->shoppingItem[i]->count * pCart->shoppingItem[i]->price); 
@@ -73,15 +76,19 @@ void addItemToShoppingCart(ShoppingCart* pCart, Product* product, const char* ba
     pCart->numOfItems++;
 }
 
-
 void	freeShoppingCart(ShoppingCart* pCart)
 {
 	if (pCart == NULL){
         return;
     }
-    for (int i = 0; i < pCart->numOfItems; i++){
-        free(pCart->shoppingItem[i]);
+    if (pCart->shoppingItem != NULL){
+        for (int i = 0; i < pCart->numOfItems; i++){
+            free(pCart->shoppingItem[i]);
+            pCart->shoppingItem[i] = NULL;
+        }
+        free(pCart->shoppingItem);
+        pCart->shoppingItem = NULL;
     }
-    free(pCart->shoppingItem);
-    free(pCart);
+    pCart->numOfItems = 0;
+
 }

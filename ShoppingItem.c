@@ -11,9 +11,10 @@ void	printItem(const ShoppingItem* pItem)
         return;
     }
 
-	for (int i = 0; i < pItem->count; i++){
-        printf("barcode: %s\nprice: %f\ncount: %d\n", pItem->barcode, pItem->price, pItem->count);
-    }
+    printf("barcode: %s\nprice: %.2f\ncount: %d\n",
+           pItem->barcode ? pItem->barcode : "",
+           pItem->price,
+           pItem->count);
 }
 
 ShoppingItem*	createItem(const char* barcode, float price, int count)
@@ -28,7 +29,12 @@ ShoppingItem*	createItem(const char* barcode, float price, int count)
         return NULL;
     }
 
-    temp->barcode = barcode;
+    temp->barcode = (char*)malloc(strlen(barcode) + 1);
+    if (temp->barcode == NULL) {
+        free(temp);
+        return NULL;
+    }
+    strcpy(temp->barcode, barcode);
     temp->price = price;
     temp->count = count;
 
